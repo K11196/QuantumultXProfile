@@ -1,3 +1,4 @@
+
 name: Build Quantumult X Config
 
 on:
@@ -18,14 +19,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+        uses: actions/checkout@v5
 
       - name: Build config
         run: node scripts/build.js
