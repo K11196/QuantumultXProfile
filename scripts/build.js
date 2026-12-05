@@ -256,6 +256,43 @@ async function main() {
     const body = sectionText(primary, name) ?? sectionText(fallback, name);
     if (body !== null) merged.set(name, body.split("\n"));
   }
+  
+  // ==========================================
+  // Custom Bilibili policy and routing
+  // ==========================================
+
+  const biliPolicy =
+    "static = 哔哩哔哩, direct, Global, HK Fast, TW Fast, JP Fast, SG Fast, img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png";
+
+  const biliRule =
+    "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/BiliBili/BiliBili.list, tag = 哔哩哔哩, force-policy = 哔哩哔哩, update-interval = 86400, opt-parser = false, enabled = true";
+
+  // Add Bilibili policy only once.
+  const policyLines = merged.get("policy") || [];
+
+  if (!policyLines.some(line =>
+    /^\s*static\s*=\s*哔哩哔哩\s*,/i.test(line)
+  )) {
+    policyLines.push("");
+    policyLines.push("# 自定义哔哩哔哩策略");
+    policyLines.push(biliPolicy);
+  }
+
+  merged.set("policy", policyLines);
+
+  // Add Bilibili routing rule only once.
+  const filterLines = merged.get("filter_remote") || [];
+
+  if (!filterLines.some(line =>
+    /force-policy\s*=\s*哔哩哔哩/i.test(line)
+  )) {
+    filterLines.push("");
+    filterLines.push("# 哔哩哔哩分流");
+    filterLines.push(biliRule);
+  }
+
+  merged.set("filter_remote", filterLines);
+
 
   const mitmBodies = [
     sectionText(moyu, "mitm"),
