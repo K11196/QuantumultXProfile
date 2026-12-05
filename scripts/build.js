@@ -14,24 +14,50 @@ function normalizeSectionName(name) {
 }
 
 // Parse INI-like Quantumult X profiles by section, preserving section body text.
+
 function parseProfile(text) {
-  const lines = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").split("\n");
+  // Remove BOM and normalize line endings.
+  let source = text
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n");
+
+  // Remove an embedded JavaScript footer, if present.
+  // The footer starts with a long asterisk closing marker.
+  const footerPattern = /^\s*\*{10,}\/\s*$/m;
+  const footerMatch = footerPattern.exec(source);
+
+  if (footerMatch) {
+    source = source.slice(0, footerMatch.index);
+  }
+
+  const lines = source.split("\n");
   const preamble = [];
   const sections = new Map();
   let current = null;
 
   for (const line of lines) {
     const match = line.match(/^\s*\[([^\]]+)\]\s*$/);
+
     if (match) {
       current = normalizeSectionName(match[1]);
-      if (!sections.has(current)) sections.set(current, []);
+
+      if (!sections.has(current)) {
+        sections.set(current, []);
+      }
+
       continue;
     }
-    if (current === null) preamble.push(line);
-    else sections.get(current).push(line);
+
+    if (current === null) {
+      preamble.push(line);
+    } else {
+      sections.get(current).push(line);
+    }
   }
+
   return { preamble, sections };
 }
+
 
 function sectionText(parsed, name) {
   const lines = parsed.sections.get(normalizeSectionName(name));
@@ -250,6 +276,19 @@ async function main() {
 
   // Keep the base profile preamble from Moyu; all sections are sourced dynamically.
   const output = renderProfile(moyu.preamble, merged);
+
+// Prevent JavaScript source code from entering the QX profile.
+if (/^\s*(?:const|let|var)\s+\w+\s*=/m.test(output)) {
+  throw new Error("配置校验失败：检测到 JavaScript 代码混入");
+}
+
+if (/^\s*\*{10,}\/\s*$/m.test(output)) {
+  throw new Error("配置校验失败：检测到异常代码结束标记");
+}
+
+if (!/\[general\]/i.test(output) || !/\[mitm\]/i.test(output)) {
+  throw new Error("配置校验失败：缺少必要的配置 Section");
+}
   const outputPath = path.resolve(ROOT, config.output || "dist/QuantumultX.conf");
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
   await fs.writeFile(outputPath, output, "utf8");
