@@ -9,14 +9,17 @@
       "enabled": true
     }
   },
-  "sectionSources": {
-    "dns": "laoyou",
-    "policy": "laoyou",
-    "filter": "laoyou",
-    "rewrite_remote": "local",
-    "mitm": "merge",
-    "default": "moyu"
-  },
+
+"sectionSources": {
+  "dns": "laoyou",
+  "policy": "laoyou",
+  "filter": "laoyou",
+  "filter_remote": "laoyou",
+  "filter_local": "laoyou",
+  "rewrite_remote": "local",
+  "mitm": "merge",
+  "default": "moyu"
+},
   "settings": {
     "removeServerRemote": true,
     "mergeMitmFromRemoteRewrites": true,
