@@ -1,0 +1,26 @@
+{
+  "upstreams": {
+    "moyu": {
+      "url": "https://ddgksf2013.top/Profile/QuantumultX.conf",
+      "enabled": true
+    },
+    "laoyou": {
+      "url": "https://raw.githubusercontent.com/curtinp118/QuantumultX/refs/heads/main/profile/QX_Config.conf",
+      "enabled": true
+    }
+  },
+  "sectionSources": {
+    "dns": "laoyou",
+    "policy": "laoyou",
+    "filter": "laoyou",
+    "rewrite_remote": "local",
+    "mitm": "merge",
+    "default": "moyu"
+  },
+  "settings": {
+    "removeServerRemote": true,
+    "mergeMitmFromRemoteRewrites": true,
+    "requestTimeoutMs": 30000
+  },
+  "output": "dist/QuantumultX.conf"
+}
