@@ -38,18 +38,34 @@ function sectionText(parsed, name) {
   return lines ? lines.join("\n").trim() : null;
 }
 
+
 function renderProfile(preamble, sections) {
   const output = [];
   const pre = (preamble || []).join("\n").trim();
+
   if (pre) output.push(pre);
 
   for (const [name, body] of sections) {
     output.push(`[${name}]`);
-    const value = (body || "").trim();
+
+    let value = "";
+
+    if (Array.isArray(body)) {
+      value = body.join("\n").trim();
+    } else if (typeof body === "string") {
+      value = body.trim();
+    } else if (body != null) {
+      throw new TypeError(
+        `Section [${name}] body must be a string or array`
+      );
+    }
+
     if (value) output.push(value);
   }
+
   return output.join("\n\n").trim() + "\n";
 }
+
 
 function uniqueLines(lines) {
   const seen = new Set();
